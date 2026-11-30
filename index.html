@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hardware Trojan Detection System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-titles">
+        <h1>Hardware Trojan Detection System</h1>
+        <p class="subtitle">Reference circuit vs monitored circuit -&gt; XOR comparator -&gt; latched alert</p>
+      </div>
+      <div class="shortcut-hints" aria-label="Keyboard shortcuts">
+        <span class="kbd-hint"><kbd>Enter</kbd> Run</span>
+        <span class="kbd-hint"><kbd>S</kbd> Stream</span>
+        <span class="kbd-hint"><kbd>R</kbd> Reset</span>
+        <span class="kbd-hint"><kbd>1</kbd>-<kbd>4</kbd> Demo</span>
+      </div>
+    </header>
+
+    <!-- Main two-column workspace -->
+    <main class="workspace">
+      <!-- Left Column: Test Controls + Test Log -->
+      <section class="col-left">
+        <!-- Test Input, Continuous Stream & Demo Scenarios Card -->
+        <section class="card control-card" aria-labelledby="input-panel-heading">
+          <div class="card-head">
+            <h2 id="input-panel-heading">Test Input</h2>
+            <div class="control-head-right">
+              <div class="width-selector" role="group" aria-label="Bit width selector">
+                <span class="field-inline-label">Width:</span>
+                <button type="button" class="width-btn" data-width="4" aria-pressed="false">4-bit</button>
+                <button type="button" class="width-btn active" data-width="6" aria-pressed="true">6-bit</button>
+                <button type="button" class="width-btn" data-width="8" aria-pressed="false">8-bit</button>
+              </div>
+              <label class="buzzer-toggle" for="buzzer-checkbox">
+                <input type="checkbox" id="buzzer-checkbox">
+                <span>Buzzer sound</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="inputs-grid">
+            <div class="input-group">
+              <div class="input-label-row">
+                <label for="input-a">Input A (Reference)</label>
+                <span class="char-count" id="count-a">6 / 6 bits</span>
+              </div>
+              <input
+                type="text"
+                id="input-a"
+                class="binary-input"
+                maxlength="6"
+                value="101101"
+                spellcheck="false"
+                autocomplete="off"
+                inputmode="numeric"
+                aria-describedby="validation-msg"
+                placeholder="e.g. 101101"
+              >
+            </div>
+
+            <div class="input-group">
+              <div class="input-label-row">
+                <label for="input-b">Input B (Monitored)</label>
+                <span class="char-count" id="count-b">6 / 6 bits</span>
+              </div>
+              <input
+                type="text"
+                id="input-b"
+                class="binary-input"
+                maxlength="6"
+                value="101101"
+                spellcheck="false"
+                autocomplete="off"
+                inputmode="numeric"
+                aria-describedby="validation-msg"
+                placeholder="e.g. 101101"
+              >
+            </div>
+          </div>
+
+          <p id="validation-msg" class="validation-msg" role="alert" aria-live="polite">
+            Enter 6 binary bits (0 or 1) for A and B.
+          </p>
+
+          <div class="action-buttons">
+            <button type="button" id="btn-run" class="btn btn-primary">Run comparison</button>
+            <button type="button" id="btn-reset" class="btn btn-warning">Reset alert</button>
+            <button type="button" id="btn-clear" class="btn btn-secondary">Clear all</button>
+          </div>
+
+          <!-- Continuous Mass Auto-Run Bar -->
+          <div class="stream-bar" aria-label="Continuous mass data stream controls">
+            <button type="button" id="btn-stream" class="btn btn-stream" aria-pressed="false">
+              <span class="stream-dot" aria-hidden="true"></span>
+              <span id="stream-btn-label">Start Mass Stream</span>
+            </button>
+            <label class="stream-select-wrap" for="stream-mode">
+              <span>Pattern</span>
+              <select id="stream-mode" aria-label="Stream fault pattern">
+                <option value="mixed" selected>Mixed (Auto Fault)</option>
+                <option value="clean">Clean Only</option>
+                <option value="fault">Always Fault</option>
+              </select>
+            </label>
+            <label class="stream-select-wrap" for="stream-rate">
+              <span>Rate</span>
+              <select id="stream-rate" aria-label="Stream speed">
+                <option value="280" selected>Fast (280 ms)</option>
+                <option value="850">Demo (850 ms)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="scenarios-section">
+            <div class="scenarios-header">
+              <span class="scenarios-title">Demo scenarios</span>
+              <span class="scenarios-note">Fills A &amp; B only (press Run or Enter)</span>
+            </div>
+            <div class="scenarios-grid">
+              <button type="button" class="scenario-btn" data-scenario="1">1. All match</button>
+              <button type="button" class="scenario-btn" data-scenario="2">2. One-bit fault</button>
+              <button type="button" class="scenario-btn" data-scenario="3">3. All bits differ</button>
+              <button type="button" class="scenario-btn" data-scenario="4">4. Latch check</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Test Log Card -->
+        <section class="card log-card" aria-labelledby="log-heading">
+          <div class="card-head">
+            <h2 id="log-heading">Test Log</h2>
+            <span class="card-meta" id="log-count-label">Latest 20 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Reference A</th>
+                  <th scope="col">Monitored B</th>
+                  <th scope="col">XOR</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row">
+                  <td colspan="5">No tests run yet. Load a scenario, click Run comparison, or start Mass Stream.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right Column: Comparator + Indicators + Logic Gate Schematic -->
+      <section class="col-right">
+        <!-- Comparator View Card -->
+        <section class="card comparator-card" aria-labelledby="comparator-heading">
+          <div class="card-head">
+            <h2 id="comparator-heading">Comparator View</h2>
+            <span class="card-meta" id="comparator-meta">7486 XOR Array &bull; 6-bit (b5..b0)</span>
+          </div>
+
+          <div class="comparator-matrix" id="comparator-matrix">
+            <div class="bit-row">
+              <div class="row-label">A (REFERENCE)</div>
+              <div class="bit-cells" id="row-a"></div>
+            </div>
+            <div class="bit-row">
+              <div class="row-label">B (MONITORED)</div>
+              <div class="bit-cells" id="row-b"></div>
+            </div>
+            <div class="bit-row">
+              <div class="row-label">A XOR B (1 = MISMATCH)</div>
+              <div class="bit-cells" id="row-xor"></div>
+            </div>
+            <div class="bit-row pos-row">
+              <div class="row-label pos-spacer" aria-hidden="true">Bit position</div>
+              <div class="bit-cells" id="row-pos"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Indicators Panel Card -->
+        <section class="card indicators-card" aria-labelledby="indicators-heading">
+          <div class="card-head">
+            <h2 id="indicators-heading">Indicators &amp; Latch State</h2>
+            <span class="card-meta">7474 D Flip-Flop &bull; 7493 Counter</span>
+          </div>
+
+          <div id="status-banner" class="status-banner status-safe" role="status" aria-live="polite">
+            <span class="banner-tag" id="banner-tag">SAFE</span>
+            <span class="banner-text" id="banner-text">SAFE: all bits match</span>
+          </div>
+
+          <div class="indicators-body">
+            <div class="leds-group">
+              <div class="led-card led-safe is-on" id="safe-led-card">
+                <span class="led-lamp" aria-hidden="true"></span>
+                <div class="led-info">
+                  <span class="led-title">SAFE LED</span>
+                  <span class="led-state" id="safe-led-state">ON (Q = 0)</span>
+                </div>
+              </div>
+
+              <div class="led-card led-alert" id="alert-led-card">
+                <span class="led-lamp" aria-hidden="true"></span>
+                <div class="led-info">
+                  <span class="led-title">TROJAN ALERT LED</span>
+                  <span class="led-state" id="alert-led-state">OFF (Q = 0)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-tile">
+                <span class="metric-label">Alert latch (Q)</span>
+                <span class="metric-value mono" id="metric-latch">0</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Mismatch counter</span>
+                <span class="metric-value mono" id="metric-counter">0 <small>/ 15</small></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Differing bit(s)</span>
+                <span class="metric-value" id="metric-diff-bits">None</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Tests run</span>
+                <span class="metric-value mono" id="metric-tests">0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Logic Gate View Card -->
+        <section class="card schematic-card" aria-labelledby="schematic-heading">
+          <div class="card-head">
+            <h2 id="schematic-heading">Logic Gate View</h2>
+            <div class="wire-legend">
+              <span class="legend-item"><span class="wire-swatch wire-one"></span>Logic 1</span>
+              <span class="legend-item"><span class="wire-swatch wire-zero"></span>Logic 0</span>
+            </div>
+          </div>
+          <div class="svg-stage" id="logic-svg-container" aria-label="Live digital logic gate schematic"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
