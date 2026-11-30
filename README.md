@@ -4,9 +4,8 @@ Offline single-page digital logic simulator demonstrating how a reference circui
 
 ## How to Open
 
-1. Open the `trojan-simulator` folder.
-2. Double-click `index.html` to open it in **Chrome**, **Edge**, or **Firefox** (runs completely offline with no server or network calls).
-3. Optional: enable the **Buzzer sound** checkbox before running fault scenarios or streaming data if you want audible feedback.
+1. Double-click `index.html` to open it in **Chrome**, **Edge**, or **Firefox** (runs completely offline with no server or network calls).
+2. Optional: enable the **Buzzer sound** checkbox before running fault scenarios or streaming data if you want audible feedback.
 
 ## Four-Step Live Demo Script
 
